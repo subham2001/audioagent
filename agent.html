@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Voice AI Assistant</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#141e30,#243b55);
+font-family:Arial, Helvetica, sans-serif;
+color:white;
+}
+
+.container{
+text-align:center;
+}
+
+h1{
+font-size:38px;
+margin-bottom:40px;
+letter-spacing:1px;
+}
+
+.mic-btn{
+width:120px;
+height:120px;
+border-radius:50%;
+border:none;
+font-size:40px;
+cursor:pointer;
+background:#ff4b5c;
+color:white;
+box-shadow:0 0 20px rgba(255,75,92,0.6);
+transition:0.3s;
+}
+
+.mic-btn:hover{
+transform:scale(1.1);
+}
+
+.listening{
+animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+0%{box-shadow:0 0 0 0 rgba(255,75,92,0.8);}
+70%{box-shadow:0 0 0 35px rgba(255,75,92,0);}
+100%{box-shadow:0 0 0 0 rgba(255,75,92,0);}
+}
+
+.status{
+margin-top:30px;
+font-size:20px;
+opacity:0.9;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Voice AI Assistant</h1>
+
+<button id="mic" class="mic-btn">🎤</button>
+
+<div id="status" class="status">
+Click the microphone and start speaking
+</div>
+
+</div>
+
+<script>
+
+const micBtn = document.getElementById("mic")
+const status = document.getElementById("status")
+
+const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)()
+
+recognition.lang = "en-US"
+
+micBtn.onclick = () => {
+
+recognition.start()
+
+micBtn.classList.add("listening")
+
+status.innerText = "Listening..."
+
+}
+
+recognition.onresult = (event) => {
+
+const text = event.results[0][0].transcript
+
+status.innerText = "You: " + text
+
+micBtn.classList.remove("listening")
+
+const reply = "You said " + text
+
+const speech = new SpeechSynthesisUtterance(reply)
+
+speechSynthesis.speak(speech)
+
+}
+
+recognition.onend = () => {
+
+micBtn.classList.remove("listening")
+
+}
+
+</script>
+
+</body>
+
+</html>
