@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
 <title>Voice AI Assistant</title>
@@ -14,8 +13,8 @@ height:100vh;
 display:flex;
 justify-content:center;
 align-items:center;
-background:linear-gradient(135deg,#141e30,#243b55);
-font-family:Arial, Helvetica, sans-serif;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+font-family:Arial;
 color:white;
 }
 
@@ -24,9 +23,8 @@ text-align:center;
 }
 
 h1{
-font-size:38px;
+font-size:40px;
 margin-bottom:40px;
-letter-spacing:1px;
 }
 
 .mic-btn{
@@ -34,7 +32,7 @@ width:120px;
 height:120px;
 border-radius:50%;
 border:none;
-font-size:40px;
+font-size:45px;
 cursor:pointer;
 background:#ff4b5c;
 color:white;
@@ -59,7 +57,6 @@ animation:pulse 1.5s infinite;
 .status{
 margin-top:30px;
 font-size:20px;
-opacity:0.9;
 }
 
 </style>
@@ -70,17 +67,19 @@ opacity:0.9;
 
 <div class="container">
 
-<h1>Voice AI Assistant</h1>
+<h1>AI Voice Agent</h1>
 
 <button id="mic" class="mic-btn">🎤</button>
 
 <div id="status" class="status">
-Click the microphone and start speaking
+Click the mic and speak
 </div>
 
 </div>
 
 <script>
+
+const API_KEY = "PASTE_YOUR_HUGGINGFACE_TOKEN_HERE"
 
 const micBtn = document.getElementById("mic")
 const status = document.getElementById("status")
@@ -92,14 +91,13 @@ recognition.lang = "en-US"
 micBtn.onclick = () => {
 
 recognition.start()
-
 micBtn.classList.add("listening")
 
 status.innerText = "Listening..."
 
 }
 
-recognition.onresult = (event) => {
+recognition.onresult = async (event) => {
 
 const text = event.results[0][0].transcript
 
@@ -107,7 +105,26 @@ status.innerText = "You: " + text
 
 micBtn.classList.remove("listening")
 
-const reply = "You said " + text
+status.innerText = "Thinking..."
+
+const response = await fetch(
+"https://api-inference.huggingface.co/models/google/flan-t5-large",
+{
+method: "POST",
+headers: {
+"Authorization": "Bearer " + API_KEY,
+"Content-Type": "application/json"
+},
+body: JSON.stringify({
+inputs: text
+})
+})
+
+const data = await response.json()
+
+const reply = data[0].generated_text
+
+status.innerText = "AI: " + reply
 
 const speech = new SpeechSynthesisUtterance(reply)
 
@@ -115,14 +132,7 @@ speechSynthesis.speak(speech)
 
 }
 
-recognition.onend = () => {
-
-micBtn.classList.remove("listening")
-
-}
-
 </script>
 
 </body>
-
 </html>
